@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Molar Mass Calculator — Free Online Molecular Weight Calculator | molmass</title>
+  <meta name="description" content="Calculate the molar mass of any chemical formula instantly. Enter H₂O, NaCl, C₆H₁₂O₆ or any chemical formula to get molecular weight in g/mol with detailed element breakdown. Free, no ads required.">
+  <meta name="keywords" content="molar mass calculator, molecular weight calculator, chemical formula calculator, molar mass, molecular weight, g/mol, chemistry calculator">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://molmass.pages.dev/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Molar Mass Calculator — Free Online Molecular Weight Calculator">
+  <meta property="og:description" content="Calculate molar mass of any chemical formula instantly. Full element breakdown, precise results. Free online tool for students and chemists.">
+  <meta property="og:url" content="https://molmass.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Molar Mass Calculator">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Molar Mass Calculator — Free Online Molecular Weight Calculator">
+  <meta name="twitter:description" content="Calculate molar mass of any chemical formula instantly. Free online tool for students and chemists.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1a2e'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='20' fill='%23fafafa'%3EM%3C/text%3E%3C/svg%3E">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Molar Mass Calculator",
+    "url": "https://molmass.pages.dev/",
+    "description": "Calculate the molar mass of any chemical formula instantly. Free online molecular weight calculator with detailed element breakdown.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "molmass"
+    },
+    "browserRequirements": "Requires JavaScript"
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#1a1a2e',
+            paper: '#fafafa',
+            accent: '#3b82f6'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    input::placeholder { color: #c0c0c0; }
+    input:focus { outline: none; }
+    .sidebar-item { transition: all 0.1s ease; }
+    .sidebar-item:hover { color: #1a1a2e; }
+    .sidebar-item.active { color: #3b82f6; background: #f0f4ff; }
+    .scroll-thin { scrollbar-width: thin; scrollbar-color: #e5e5e5 transparent; }
+    .scroll-thin::-webkit-scrollbar { width: 4px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 2px; }
+    .gallery-card { transition: all 0.15s ease; }
+    .gallery-card:hover { border-color: #3b82f6; }
+    .gallery-card img { image-rendering: auto; }
+
+    /* Element popup overlay */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 50; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.15s ease; }
+    .overlay.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .popup-card { background: #fff; border-radius: 12px; padding: 28px 32px; max-width: 320px; width: 90%; box-shadow: 0 4px 24px rgba(0,0,0,0.12); position: relative; animation: slideUp 0.2s ease; }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .popup-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 20px; color: #999; cursor: pointer; line-height: 1; }
+    .popup-close:hover { color: #1a1a2e; }
+    .elem-symbol-clickable { cursor: pointer; transition: color 0.1s; }
+    .elem-symbol-clickable:hover { color: #3b82f6; }
+  </style>
+</head>
+<body class="bg-paper text-ink min-h-screen">
+
+  <div class="flex flex-col md:flex-row min-h-screen">
+
+    <!-- ===== Left Sidebar: Compound Database ===== -->
+    <aside class="w-full md:w-60 lg:w-64 flex-shrink-0 border-b md:border-b-0 md:border-r border-gray-100 md:min-h-screen">
+      <div class="md:sticky md:top-0 md:pt-16 px-4 md:px-5 py-3 md:py-0">
+        <div class="mb-3 md:mt-2">
+          <input
+            id="sidebar-search"
+            type="text"
+            placeholder="Search compounds..."
+            class="w-full text-sm bg-gray-50 rounded-md px-3 py-2 text-ink placeholder-gray-400 border border-gray-100 focus:border-accent focus:bg-white transition-colors"
+          >
+        </div>
+        <div id="sidebar-scroll" class="scroll-thin md:max-h-[calc(100vh-10rem)] overflow-y-auto pb-4">
+          <div id="sidebar-list" class="flex md:flex-col flex-row flex-wrap gap-1 md:gap-0 md:space-y-0">
+          </div>
+          <div id="sidebar-empty" class="text-xs text-gray-400 py-4 text-center hidden">
+            No compounds found
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Main: Calculator ===== -->
+    <main class="flex-1 md:pl-12 lg:pl-14">
+      <div class="w-full max-w-xl pr-5 md:pr-0 pt-6 md:pt-20 pb-16">
+
+        <!-- Header -->
+        <div class="mb-6">
+          <h1 class="text-2xl md:text-3xl font-semibold tracking-tight mb-2">Molar Mass Calculator</h1>
+          <p class="text-sm md:text-base text-gray-500">Enter a chemical formula to calculate its molecular weight</p>
+        </div>
+
+        <!-- Formatted formula display -->
+        <div id="formula-display" class="text-3xl md:text-4xl font-semibold text-ink mb-6 min-h-[2.5rem]"></div>
+
+        <!-- Input -->
+        <div class="mb-8">
+          <div class="flex items-center border-b-2 border-gray-200 focus-within:border-accent transition-colors pb-2">
+            <input
+              id="formula-input"
+              type="text"
+              placeholder="e.g. H₂O, NaCl, C₆H₁₂O₆"
+              class="w-full text-lg bg-transparent placeholder-gray-300 text-ink py-1"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+          <p id="error-msg" class="text-sm text-red-500 mt-2 hidden"></p>
+        </div>
+
+        <!-- Result -->
+        <div id="result-area" class="hidden">
+          <div class="border-t border-gray-100 pt-6">
+            <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">Molar Mass</div>
+            <div class="flex items-baseline gap-2 mb-1">
+              <span id="mass-value" class="text-4xl md:text-5xl font-semibold text-ink">--</span>
+              <span class="text-base md:text-lg text-gray-400">g/mol</span>
+            </div>
+            <div class="flex items-baseline gap-2 mb-6">
+              <span class="text-sm text-gray-400">&asymp;</span>
+              <span id="mass-rounded" class="text-lg md:text-xl font-medium text-gray-500">--</span>
+              <span class="text-sm text-gray-400">g/mol (rounded)</span>
+            </div>
+
+            <div class="mt-8">
+              <div class="text-xs text-gray-400 uppercase tracking-wider mb-3">Element Breakdown</div>
+              <div id="breakdown-table" class="space-y-1"></div>
+            </div>
+
+            <button id="copy-btn" class="mt-8 text-sm text-accent hover:text-blue-700 transition-colors cursor-pointer bg-transparent border-none">
+              Copy result
+            </button>
+            <span id="copy-feedback" class="text-sm text-green-600 ml-3 hidden">Copied</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ===== Right Sidebar: Organic Compound Gallery ===== -->
+    <aside class="w-full md:w-48 lg:w-52 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 md:min-h-screen hidden md:block">
+      <div class="md:sticky md:top-0 md:pt-16 px-3 py-3 md:py-0">
+        <div class="text-xs text-gray-400 uppercase tracking-wider mb-2 md:mt-2">
+          Organic Compounds
+        </div>
+        <div class="mb-2">
+          <input
+            id="organic-search"
+            type="text"
+            placeholder="Search..."
+            class="w-full text-xs bg-gray-50 rounded px-2 py-1.5 text-ink placeholder-gray-400 border border-gray-100 focus:border-accent focus:bg-white transition-colors"
+          >
+        </div>
+        <div id="gallery-scroll" class="scroll-thin md:max-h-[calc(100vh-9rem)] overflow-y-auto pb-4">
+          <div id="gallery-grid" class="grid grid-cols-2 gap-2">
+          </div>
+          <div id="organic-empty" class="text-xs text-gray-400 py-4 text-center hidden">
+            No compounds found
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script type="module">
+    import { parse } from './src/js/core/parser.js';
+    import { calculate } from './src/js/core/calculator.js';
+    import { formatMass, formatPrecise, formatPercent, toSubscript, reconstructFormula } from './src/js/core/formatter.js';
+    import { inorganicCompounds, organicCompounds } from './src/js/data/common-compounds.js';
+    import elements from './src/js/data/elements.js';
+
+    const input = document.getElementById('formula-input');
+    const resultArea = document.getElementById('result-area');
+    const massValue = document.getElementById('mass-value');
+    const massRounded = document.getElementById('mass-rounded');
+    const breakdownTable = document.getElementById('breakdown-table');
+    const errorMsg = document.getElementById('error-msg');
+    const copyBtn = document.getElementById('copy-btn');
+    const copyFeedback = document.getElementById('copy-feedback');
+    const formulaDisplay = document.getElementById('formula-display');
+    const sidebarList = document.getElementById('sidebar-list');
+    const sidebarSearch = document.getElementById('sidebar-search');
+    const sidebarEmpty = document.getElementById('sidebar-empty');
+    const galleryGrid = document.getElementById('gallery-grid');
+    const organicSearch = document.getElementById('organic-search');
+    const organicEmpty = document.getElementById('organic-empty');
+    const elemOverlay = document.getElementById('elem-overlay');
+    const elemClose = document.getElementById('elem-close');
+    const elemSymbol = document.getElementById('elem-symbol');
+    const elemName = document.getElementById('elem-name');
+    const elemNumber = document.getElementById('elem-number');
+    const elemMass = document.getElementById('elem-mass');
+    const elemCategory = document.getElementById('elem-category');
+
+    const categoryZH = {
+      'nonmetal': 'Nonmetal / 非金属',
+      'noble gas': 'Noble Gas / 稀有气体',
+      'alkali metal': 'Alkali Metal / 碱金属',
+      'alkaline earth': 'Alkaline Earth Metal / 碱土金属',
+      'transition metal': 'Transition Metal / 过渡金属',
+      'metal': 'Metal / 金属',
+      'metalloid': 'Metalloid / 准金属',
+      'halogen': 'Halogen / 卤素',
+      'lanthanide': 'Lanthanide / 镧系',
+      'actinide': 'Actinide / 锕系',
+      'post-transition metal': 'Post-Transition Metal / 后过渡金属'
+    };
+
+    let lastResult = null;
+    let activeFormula = null;
+
+    // ---- Build left sidebar: compound database ----
+    function renderSidebar(filter) {
+      sidebarList.innerHTML = '';
+      const q = (filter || '').toLowerCase().trim();
+      let visible = 0;
+
+      inorganicCompounds.forEach(c => {
+        const matchFormula = c.formula.toLowerCase().includes(q);
+        const matchName = c.name.toLowerCase().includes(q);
+        const matchZH = (c.nameZH || '').toLowerCase().includes(q);
+        if (q && !matchFormula && !matchName && !matchZH) return;
+        visible++;
+
+        const btn = document.createElement('button');
+        btn.className = 'sidebar-item text-left px-2 py-1.5 rounded text-sm text-gray-500 bg-transparent border-none cursor-pointer whitespace-nowrap w-full';
+        btn.innerHTML = `<span class="font-medium text-ink">${toSubscript(c.formula)}</span> <span class="text-gray-400 ml-1 text-xs">${c.name}</span>`;
+        btn.addEventListener('click', () => {
+          input.value = c.formula;
+          activeFormula = c.formula;
+          handleInput();
+          updateActive();
+        });
+        btn.dataset.formula = c.formula;
+        sidebarList.appendChild(btn);
+      });
+
+      sidebarEmpty.classList.toggle('hidden', visible > 0 || !q);
+      updateActive();
+    }
+
+    function updateActive() {
+      sidebarList.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b.dataset.formula === activeFormula);
+      });
+    }
+
+    sidebarSearch.addEventListener('input', () => {
+      renderSidebar(sidebarSearch.value);
+    });
+
+    renderSidebar('');
+
+    // ---- Build right sidebar: organic compounds ----
+    function renderOrganicSidebar(filter) {
+      galleryGrid.innerHTML = '';
+      const q = (filter || '').toLowerCase().trim();
+      let visible = 0;
+
+      organicCompounds.forEach(c => {
+        const matchFormula = c.formula.toLowerCase().includes(q);
+        const matchName = c.name.toLowerCase().includes(q);
+        const matchZH = (c.nameZH || '').toLowerCase().includes(q);
+        if (q && !matchFormula && !matchName && !matchZH) return;
+        visible++;
+
+        const card = document.createElement('button');
+        card.className = 'sidebar-item text-left px-2 py-1.5 rounded text-xs text-gray-500 bg-transparent border-none cursor-pointer w-full truncate';
+        card.innerHTML = `<span class="font-medium text-ink">${toSubscript(c.formula)}</span> <span class="text-gray-400 ml-1 text-xs">${c.name}</span>`;
+        card.addEventListener('click', () => {
+          input.value = c.formula;
+          activeFormula = c.formula;
+          handleInput();
+          updateActive();
+        });
+        galleryGrid.appendChild(card);
+      });
+
+      galleryGrid.className = q ? 'flex flex-col gap-0' : 'grid grid-cols-2 gap-2';
+      organicEmpty.classList.toggle('hidden', visible > 0 || !q);
+    }
+
+    organicSearch.addEventListener('input', () => {
+      renderOrganicSidebar(organicSearch.value);
+    });
+
+    renderOrganicSidebar('');
+
+    // ---- Core ----
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+      resultArea.classList.add('hidden');
+    }
+
+    function hideError() {
+      errorMsg.classList.add('hidden');
+    }
+
+    function renderResult(result) {
+      lastResult = result;
+      hideError();
+      resultArea.classList.remove('hidden');
+      massValue.textContent = formatMass(result.totalMass);
+      massRounded.textContent = Math.round(result.totalMass);
+
+      let html = '';
+      for (const el of result.breakdown) {
+        html += `
+          <div class="flex items-center justify-between py-1.5 border-b border-gray-50 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-medium text-ink w-8 elem-symbol-clickable" data-symbol="${el.symbol}" title="Click for details">${el.symbol}</span>
+              <span class="text-gray-400">${el.name}</span>
+            </div>
+            <div class="flex items-center gap-3 md:gap-4 text-right">
+              <span class="text-gray-400 w-10">&times;${el.count}</span>
+              <span class="text-gray-500 w-20">${formatPrecise(el.subtotal)}</span>
+              <span class="text-ink font-medium w-14">${formatPercent(el.percentage)}%</span>
+            </div>
+          </div>`;
+      }
+      breakdownTable.innerHTML = html;
+
+      // Wire up element click handlers
+      breakdownTable.querySelectorAll('.elem-symbol-clickable').forEach(span => {
+        span.addEventListener('click', () => showElementPopup(span.dataset.symbol));
+      });
+    }
+
+    // ---- Element popup ----
+    function showElementPopup(symbol) {
+      const el = elements[symbol];
+      if (!el) return;
+      elemSymbol.textContent = el.symbol;
+      elemName.textContent = el.name;
+      elemNumber.textContent = el.atomicNumber;
+      elemMass.textContent = el.atomicMass;
+      elemCategory.textContent = categoryZH[el.category] || el.category;
+      elemOverlay.classList.remove('hidden');
+    }
+
+    function hideElementPopup() {
+      elemOverlay.classList.add('hidden');
+    }
+
+    elemClose.addEventListener('click', hideElementPopup);
+    elemOverlay.addEventListener('click', (e) => {
+      if (e.target === elemOverlay) hideElementPopup();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideElementPopup();
+    });
+
+    function handleInput() {
+      const formula = input.value.trim();
+      if (!formula) {
+        formulaDisplay.textContent = '';
+        resultArea.classList.add('hidden');
+        hideError();
+        activeFormula = null;
+        updateActive();
+        return;
+      }
+
+      try {
+        const ast = parse(formula);
+        const canonical = reconstructFormula(ast);
+        formulaDisplay.textContent = toSubscript(canonical);
+        const result = calculate(ast);
+        renderResult(result);
+        activeFormula = canonical;
+        updateActive();
+        hideError();
+      } catch (e) {
+        formulaDisplay.textContent = '';
+        showError(e.message);
+        activeFormula = null;
+        updateActive();
+      }
+    }
+
+    input.addEventListener('input', handleInput);
+
+    // ---- Copy ----
+    copyBtn.addEventListener('click', () => {
+      if (!lastResult) return;
+      const subFormula = toSubscript(input.value.trim());
+      const text = `${subFormula}: ${formatMass(lastResult.totalMass)} g/mol (≈ ${Math.round(lastResult.totalMass)} g/mol)`;
+      navigator.clipboard.writeText(text).then(() => {
+        copyFeedback.classList.remove('hidden');
+        setTimeout(() => copyFeedback.classList.add('hidden'), 1500);
+      });
+    });
+
+    // ---- Console testing ----
+    window.testCalc = (formula) => {
+      const ast = parse(formula);
+      const result = calculate(ast);
+      const canonical = reconstructFormula(ast);
+      console.log('Formula:', toSubscript(canonical));
+      console.log('Total:', formatMass(result.totalMass), 'g/mol (≈', Math.round(result.totalMass), 'g/mol)');
+      console.table(result.breakdown.map(e => ({
+        Symbol: e.symbol, Name: e.name, Count: e.count,
+        Mass: e.atomicMass, Subtotal: formatPrecise(e.subtotal),
+        '%': formatPercent(e.percentage) + '%'
+      })));
+      return result;
+    };
+
+    console.log(`Ready: ${inorganicCompounds.length} inorganic + ${organicCompounds.length} organic compounds`);
+  </script>
+
+  <!-- Element Detail Popup -->
+  <div id="elem-overlay" class="overlay hidden">
+    <div class="popup-card">
+      <button id="elem-close" class="popup-close">&times;</button>
+      <div class="text-center">
+        <div id="elem-symbol" class="text-5xl font-semibold text-ink mb-1"></div>
+        <div id="elem-name" class="text-sm text-gray-400 mb-4"></div>
+        <div class="grid grid-cols-2 gap-3 text-left">
+          <div><div class="text-xs text-gray-400">Atomic Number</div><div id="elem-number" class="text-lg font-medium text-ink"></div></div>
+          <div><div class="text-xs text-gray-400">Atomic Mass</div><div id="elem-mass" class="text-lg font-medium text-ink"></div></div>
+          <div class="col-span-2"><div class="text-xs text-gray-400">Category</div><div id="elem-category" class="text-sm font-medium text-ink"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
